@@ -1,0 +1,126 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 19,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Default",
+      "binaryDir": "build",
+      "description": "Default build using Ninja generator",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": {
+          "type": "BOOL",
+          "value": "ON"
+        }
+      }
+    },
+    {
+      "name": "headless",
+      "displayName": "Headless",
+      "binaryDir": "build-headless",
+      "description": "Render to headless surface (graphics only)",
+      "inherits": "default",
+      "cacheVariables": {
+        "VKPREEMPT_ENABLE_SURFACE": {
+          "type": "BOOL",
+          "value": "ON"
+        }
+      }
+    },
+    {
+      "name": "window",
+      "displayName": "Window",
+      "binaryDir": "build-window",
+      "description": "Render to native window surface (graphics only)",
+      "inherits": "headless",
+      "cacheVariables": {
+        "VKPREEMPT_USE_NATIVE_WINDOW": {
+          "type": "BOOL",
+          "value": "ON"
+        }
+      }
+    },
+    {
+      "name": "perfetto",
+      "displayName": "Perfetto",
+      "binaryDir": "build-perfetto",
+      "description": "Enable Perfetto traces",
+      "inherits": "default",
+      "cacheVariables": {
+        "VKPREEMPT_ENABLE_PERFETTO_TRACES": {
+          "type": "BOOL",
+          "value": "ON"
+        }
+      }
+    },
+    {
+      "name": "headless-perfetto",
+      "displayName": "Headless-Perfetto",
+      "binaryDir": "build-headless-perfetto",
+      "description": "Render to headless surface (graphics only). Enable Perfetto traces",
+      "inherits": "headless",
+      "cacheVariables": {
+        "VKPREEMPT_ENABLE_PERFETTO_TRACES": {
+          "type": "BOOL",
+          "value": "ON"
+        }
+      }
+    },
+    {
+      "name": "debug",
+      "displayName": "Debug",
+      "binaryDir": "build-debug",
+      "description": "Build in debug mode (adds validation layer if available)",
+      "inherits": "default",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "debug-headless",
+      "displayName": "Headless (Debug)",
+      "binaryDir": "build-debug-headless",
+      "description": "Build in debug mode (adds validation layer if available). Render to headless surface (graphics only).",
+      "inherits": "headless",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "debug-window",
+      "displayName": "Window (Debug)",
+      "binaryDir": "build-debug-window",
+      "description": "Build in debug mode (adds validation layer if available). Render to native window surface (graphics only).",
+      "inherits": "window",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "debug-perfetto",
+      "displayName": "Perfetto (Debug)",
+      "binaryDir": "build-debug-perfetto",
+      "description": "Build in debug mode (adds validation layer if available). Enable Perfetto traces.",
+      "inherits": "perfetto",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "debug-headless-perfetto",
+      "displayName": "Headless-Perfetto (Debug)",
+      "binaryDir": "build-debug-headless-perfetto",
+      "description": "Build in debug mode (adds validation layer if available). Render to headless surface (graphics only). Enable Perfetto traces.",
+      "inherits": "headless-perfetto",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    }
+  ]
+}

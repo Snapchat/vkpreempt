@@ -1,0 +1,70 @@
+/*
+ * Copyright 2025 Snap Inc.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#version 450
+
+#extension GL_GOOGLE_include_directive : enable
+#extension GL_EXT_buffer_reference : require
+#ifdef VKPREEMPT_ENABLE_SHADER_CLOCK
+#extension GL_EXT_shader_realtime_clock : require
+#extension GL_ARB_gpu_shader_int64 : require
+#endif
+
+#include "common.glsl"
+
+layout(constant_id = 0) const int local_size = 256;
+layout(local_size_x_id = 0, local_size_y = 1, local_size_z = 1) in;
+
+layout(buffer_reference) buffer OutputBuffer {
+  float data[];
+};
+
+#ifdef VKPREEMPT_ENABLE_SHADER_CLOCK
+struct Timestamps {
+  uint64_t begin;
+  uint64_t end;
+};
+
+layout(buffer_reference) buffer WorkgroupTimestamps {
+  Timestamps timestamps[];
+};
+#endif
+
+layout(push_constant) uniform PushConstants {
+  OutputBuffer result;
+#ifdef VKPREEMPT_ENABLE_SHADER_CLOCK
+  WorkgroupTimestamps workgroup_timestamps;
+#endif
+  uint result_size;
+  uint loop_count;
+  float time;
+} pc;
+
+void main() {
+#ifdef VKPREEMPT_ENABLE_SHADER_CLOCK
+  if (gl_LocalInvocationID.x == 0) {
+    pc.workgroup_timestamps.timestamps[gl_WorkGroupID.x].begin = clockRealtimeEXT();
+  }
+#endif
+
+  const uint global_id = gl_GlobalInvocationID.x;
+  if (global_id >= pc.result_size) {
+      return;
+  }
+  const float index = float(global_id);
+  const uint row_size = uint(local_size);
+  const vec2 uv = vec2(
+    float(global_id % row_size) / float(row_size),
+    float(global_id / row_size) / float(pc.result_size / local_size)
+  );
+  pc.result.data[global_id] = compute_val(uv, pc.time, pc.loop_count);
+
+#ifdef VKPREEMPT_ENABLE_SHADER_CLOCK
+  if (gl_LocalInvocationID.x == 0) {
+    pc.workgroup_timestamps.timestamps[gl_WorkGroupID.x].end = clockRealtimeEXT();
+  }
+#endif
+}
