@@ -368,7 +368,7 @@ public:
    *
    * @returns True if the swapchain is suboptimal and should be recreated.
    */
-  [[nodiscard]] bool render(const CommandRecorder &command_recorder);
+  [[nodiscard]] bool render_next_frame(const CommandRecorder &command_recorder);
 
   /**
    * @brief Gets the swapchain's image format.

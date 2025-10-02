@@ -586,7 +586,7 @@ public:
                       track);
 #endif
 
-    const bool rebuild_swapchain = swapchain->render(render);
+    const bool rebuild_swapchain = swapchain->render_next_frame(render);
 
 #ifdef VKPREEMPT_ENABLE_PERFETTO_TRACES
     TRACE_EVENT_END("rendering", track);

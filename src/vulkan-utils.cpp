@@ -608,12 +608,19 @@ void vkutils::Swapchain::handle_finished_frames() {
   }
 }
 
-bool vkutils::Swapchain::render(const CommandRecorder &command_recorder) {
-  auto acquire_result = acquire();
-  command_recorder(images[acquire_result.second.image_index].view,
-                   acquire_result.second.command_buffer);
-  const bool is_suboptimal =
-      acquire_result.first || submit(std::move(acquire_result.second));
-  handle_finished_frames();
-  return is_suboptimal;
+bool vkutils::Swapchain::render_next_frame(
+    const CommandRecorder &command_recorder) {
+  try {
+    auto acquire_result = acquire();
+    command_recorder(images[acquire_result.second.image_index].view,
+                     acquire_result.second.command_buffer);
+    const bool is_suboptimal =
+        submit(std::move(acquire_result.second)) || acquire_result.first;
+    handle_finished_frames();
+    return is_suboptimal;
+  } catch (vk::OutOfDateKHRError &e) {
+    // we only handle the case where the swapchain is no longer compatible with
+    // the surface and the caller needs to recreate the swapchain
+    return true;
+  }
 }
